@@ -9,8 +9,8 @@ import { Image } from 'astro:assets';
 import heroPhoto from '../assets/photos/hero.jpg';
 ---
 <BaseLayout
-  title="MyPozole"
-  description="Our family recipe White, Red, and Green Pozole, made in San Diego. A full meal in a bowl, finished your way at the table."
+  title="MyPozole | Family-Recipe Pozole & Catering in San Diego"
+  description="Family-recipe White, Red, and Green Pozole made in San Diego. Find us at farmers markets and our trailer, order catering, or grab frozen pouches at local grocery stores."
 >
   <div class="wrap shell">
     <main>
@@ -23,7 +23,7 @@ import heroPhoto from '../assets/photos/hero.jpg';
           <a href="/where-to-buy" class="btn outline">Buy a pouch</a>
         </div>
         <div class="hero-photo">
-          <Image src={heroPhoto} alt="Overhead shot of a bowl of MyPozole, toppings laid out around it" width={1200} height={750} />
+          <Image src={heroPhoto} alt="Overhead shot of a bowl of MyPozole, toppings laid out around it" width={1200} height={750} loading="eager" fetchpriority="high" />
         </div>
       </header>
     </main>

@@ -15,17 +15,37 @@ interface Props {
   heroAlt?: string;
   testimonialQuote?: string;
   testimonialAttr?: string;
+  /** Browser-tab / Google result title. Should contain what people search for. */
+  seoTitle?: string;
+  /** Google result snippet. Falls back to the intro. */
+  seoDescription?: string;
 }
 
 const {
   eyebrow, title, intro, otherDoors, showDropOff = true, showPartyPackages = false,
   heroPhoto, heroAlt = '', testimonialQuote = '', testimonialAttr = '',
+  seoTitle, seoDescription,
 } = Astro.props;
+
+const cateringSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  serviceType: `${eyebrow} (pozole)`,
+  name: seoTitle ?? `${eyebrow} | MyPozole`,
+  description: seoDescription ?? intro,
+  provider: { '@id': 'https://mypozole.com/#business' },
+  areaServed: { '@type': 'City', name: 'San Diego' },
+};
 const party = cateringData.pozolePartyPackages;
 const drop = cateringData.dropOff;
 const partyMailHref = `mailto:${site.email}?subject=${encodeURIComponent('Pozole Party inquiry')}`;
 ---
-<BaseLayout title={`${title} | MyPozole Catering`} description={intro}>
+<BaseLayout
+  title={seoTitle ?? `${title} | MyPozole Catering`}
+  description={seoDescription ?? intro}
+  image={heroPhoto}
+  schema={cateringSchema}
+>
   <div class="wrap">
     <div class:list={['hero-row', { 'has-photo': heroPhoto }]}>
       <header class="page-head">

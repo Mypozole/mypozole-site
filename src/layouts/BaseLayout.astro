@@ -2,12 +2,60 @@
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 
+import site from '../data/site.json';
+import defaultShareImage from '../assets/photos/hero.jpg';
+import { getImage } from 'astro:assets';
+
 interface Props {
   title: string;
   description: string;
+  /** Photo used when the page is shared on social media. Defaults to the homepage hero. */
+  image?: ImageMetadata;
+  /** Hide the page from search engines (e.g. the QR-code landing page). */
+  noindex?: boolean;
+  /** Extra structured data (JSON-LD) for this page. */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description } = Astro.props;
+const { title, description, image = defaultShareImage, noindex = false, schema } = Astro.props;
+
+const siteUrl = Astro.site ?? new URL('https://mypozole.com');
+// Canonical URL with a trailing slash: GitHub Pages 301-redirects /menu to /menu/,
+// and the sitemap lists the slash form, so both must agree.
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = new URL(path, siteUrl).href;
+
+const shareImage = await getImage({ src: image, width: 1200, format: 'jpg' });
+const shareImageUrl = new URL(shareImage.src, siteUrl).href;
+
+// Business info Google reads on every page. Address is the kitchen commissary
+// (pickup location), matching the footer and the Google Business Profile.
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'FoodEstablishment',
+  '@id': `${siteUrl.origin}/#business`,
+  name: 'MyPozole',
+  url: `${siteUrl.origin}/`,
+  logo: `${siteUrl.origin}/logo.png`,
+  image: shareImageUrl,
+  description: 'Family-recipe White, Red, and Green Pozole made in San Diego. Find us at farmers markets and our trailer, order catering, or buy frozen pouches at local grocery stores.',
+  servesCuisine: 'Mexican',
+  priceRange: '$$',
+  telephone: '+1-858-752-9566',
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '8585 Commerce Ave. K8',
+    addressLocality: 'San Diego',
+    addressRegion: 'CA',
+    postalCode: '92121',
+    addressCountry: 'US',
+  },
+  areaServed: { '@type': 'City', name: 'San Diego' },
+  hasMenu: `${siteUrl.origin}/menu/`,
+  sameAs: [site.social.instagram, site.social.facebook, site.social.twitter, 'https://www.yelp.com/biz/my-pozole-san-diego'],
+};
+const schemas = [organization, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
 ---
 
 <!DOCTYPE html>
@@ -17,6 +65,26 @@ const { title, description } = Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex, follow" />}
+  <link rel="sitemap" href="/sitemap-index.xml" />
+
+  <!-- Social sharing previews (Facebook, Instagram, iMessage, X) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MyPozole" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={shareImageUrl} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@MyPozole" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={shareImageUrl} />
+
+  {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+
   <link rel="icon" type="image/png" href="/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

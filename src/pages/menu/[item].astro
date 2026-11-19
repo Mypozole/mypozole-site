@@ -36,7 +36,7 @@ const isPozole = item.id === 'pozole';
 const hasDeliverable = item.data.variants.some((v) => v.fulfillment === 'delivery-or-pickup');
 const hasMarketOnly = item.data.variants.some((v) => v.fulfillment === 'market-and-trailer-only');
 ---
-<BaseLayout title={`${item.data.name} | MyPozole`} description={item.data.description}>
+<BaseLayout title={`${item.data.name} | MyPozole San Diego`} description={item.data.description} image={photo}>
   <div class="wrap">
     <a href="/menu" class="back">← Full menu</a>
     <div class="layout">
